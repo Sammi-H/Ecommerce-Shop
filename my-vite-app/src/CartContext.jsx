@@ -1,4 +1,5 @@
 import { createContext, useState, useContext } from 'react';
+import { createOrder } from './data/localApi';
 
 const CartContext = createContext();
 
@@ -23,43 +24,18 @@ export const CartProvider = ({ children }) => {
   const checkout = async () => {
     try {
       const token = localStorage.getItem("authToken");
-      setCart([]);
       if (!token) {
         throw new Error('No token found, please log in');
       }
+      if (cart.length === 0) return;
 
-      
-  
-      const productsToOrder = cart.map(item => {
-        if (!item._id) throw new Error('Product in cart is missing an _id');
-        return {
-          productId: item._id,
-          quantity: 1 
-        };
-      });
-  
-      const response = await fetch('https://js2-ecommerce-api.vercel.app/api/orders', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({ products: productsToOrder })
-      });
-  
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(`HTTP error! status: ${response.status}, message: ${errorData.message || 'Unknown error'}`);
-      }
-      
-      const data = await response.json();
+      // Local order — the old backend API (js2-ecommerce-api.vercel.app) is dead.
+      const order = createOrder(cart);
       setPurchasedItems(cart);
       setCart([]);
-      console.log('Order created:', data);
-      
+      console.log('Order created:', order);
     } catch (error) {
       console.error('Checkout failed:', error);
-      
     }
   };
 

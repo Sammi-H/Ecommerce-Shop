@@ -2,6 +2,9 @@ import { useState, useEffect } from 'react';
 import { useCart } from './CartContext';
 import WelcomeModal from './WelcomeModal';
 
+import { getProducts } from './data/products';
+import { decodeToken } from './data/localApi';
+
 function Products() {
   const { addToCart, cartCount, loggedInUser, updateLoggedInUser } = useCart();
   const [products, setProducts] = useState([]);
@@ -12,19 +15,10 @@ function Products() {
   const [showWelcomeModal, setWelcomeModal] = useState(false);
 
   useEffect(() => {
-    fetch("https://js2-ecommerce-api.vercel.app/api/products")
-      .then(response => {
-        if (response.status === 200) {
-          return response.json();
-        } else {
-          throw new Error("Något gick fel med API-anropet, försök igen senare.");
-        }
-      })
-      .then(data => {
-        setProducts(data);
-        setFilteredProducts(data);
-      })
-      .catch(error => setError(error.message));
+    // Local data — the old backend API (js2-ecommerce-api.vercel.app) is dead.
+    const data = getProducts();
+    setProducts(data);
+    setFilteredProducts(data);
   }, []);
 
   const handleFilterChange = (category) => {
@@ -39,16 +33,9 @@ function Products() {
 
   useEffect(() => {
     const token = localStorage.getItem("authToken");
-    console.log("Retrieved token:", token);
-  
     if (token) {
-      const base64Url = token.split('.')[1];
-      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-      const decoded = JSON.parse(atob(base64));
-      console.log("Decoded token:", decoded);
-      
-      
-      updateLoggedInUser(decoded.id); 
+      const decoded = decodeToken(token);
+      if (decoded) updateLoggedInUser(decoded.id);
     }
   }, [updateLoggedInUser]);
 

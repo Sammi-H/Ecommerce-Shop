@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from './CartContext';
+import logo from './images/Logo.svg';
 
 function Navbar() {
     const { cartCount } = useCart();
@@ -13,7 +14,7 @@ function Navbar() {
 
     return (
         <div className="navbar">
-            <img src="src/images/Logo.svg" className="logo" alt="Logo" />
+            <img src={logo} className="logo" alt="Logo" />
             <nav className="navbar-links">
                 <Link to="/products" className='navbar-link'>Products</Link>
                 <Link to="/contacts" className='navbar-link'>Contact</Link>

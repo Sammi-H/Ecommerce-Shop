@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import ErrorModal from './ErrorModal';
+import { saveMessage } from './data/localApi';
 
 function Contacts() {
     
@@ -57,45 +58,27 @@ function Contacts() {
         setErrors(validationErrors);
     
         if (Object.keys(validationErrors).length === 0) {
-            try {
-                const response = await fetch('https://js2-ecommerce-api.vercel.app/api/messages', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(formData),
-                });
-    
-                if (response.status === 200) {
-                    setSuccessMessage("Thank you!, your form has now been submitted");
-                    if (formData.saveInfo) {
-                        
-                        localStorage.setItem('contactForm', JSON.stringify({
-                            name: formData.name,
-                            phone: formData.phone,
-                            email: formData.email,
-                        }));
-                    } else {
-                        
-                        localStorage.removeItem('contactForm');
-                    }
-                    
-                    setFormData({
-                        name: '',
-                        phone: '',
-                        email: '',
-                        company: '',
-                        message: '',
-                        saveInfo: false,
-                    });
-                    setErrors({});
-                } else {
-                    setSuccessMessage("There was an error submitting your form. Please try again.");
-                }
-            } catch (error) {
-                console.log(error);
-                setSuccessMessage("An error occurred. Please try again later.");
+            // Local message — the old backend API (js2-ecommerce-api.vercel.app) is dead.
+            saveMessage(formData);
+            setSuccessMessage("Thank you!, your form has now been submitted");
+            if (formData.saveInfo) {
+                localStorage.setItem('contactForm', JSON.stringify({
+                    name: formData.name,
+                    phone: formData.phone,
+                    email: formData.email,
+                }));
+            } else {
+                localStorage.removeItem('contactForm');
             }
+            setFormData({
+                name: '',
+                phone: '',
+                email: '',
+                company: '',
+                message: '',
+                saveInfo: false,
+            });
+            setErrors({});
         }
     };
 

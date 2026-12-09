@@ -1,36 +1,18 @@
 import { useEffect, useState } from "react";
+import { getOrders } from "./data/localApi";
 
 const OrderHistory = () => {
   const [orders, setOrders] = useState([]);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    const fetchOrders = async () => {
-      try {
-        const token = localStorage.getItem("authToken");
-        if (!token) {
-          setError("Ingen inloggning hittades.");
-          return;
-        }
-
-        const response = await fetch("https://js2-ecommerce-api.vercel.app/api/orders", {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-
-        if (!response.ok) {
-          throw new Error("Något gick fel med att hämta orderhistoriken.");
-        }
-
-        const data = await response.json();
-        setOrders(data);
-      } catch (error) {
-        setError(error.message);
-      }
-    };
-
-    fetchOrders();
+    // Local orders — the old backend API (js2-ecommerce-api.vercel.app) is dead.
+    const token = localStorage.getItem("authToken");
+    if (!token) {
+      setError("Ingen inloggning hittades.");
+      return;
+    }
+    setOrders(getOrders());
   }, []);
 
   return (

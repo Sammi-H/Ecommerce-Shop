@@ -22,7 +22,7 @@ function App() {
 
   return (
     <CartProvider> 
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.PROD ? '/Ecommerce-Shop' : undefined}>
         <div>
           <div className="navbar">
             <Navbar isLoggedIn={isLoggedIn} />

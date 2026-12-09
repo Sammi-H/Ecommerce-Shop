@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { registerUser } from "./data/localApi";
 
 function SignupPage() {
   const [firstName, setFirstName] = useState("");
@@ -94,26 +95,12 @@ function SignupPage() {
         firstName, lastName, city, postalCode, email, password, confirmPassword, company, termsAccepted
       };
       
-      try {
-        const response = await fetch("https://js2-ecommerce-api.vercel.app/api/auth/register", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(userData),
-        });
-
-        const result = await response.json();
-
-        console.log(response.status, response.statusText);
-        if (response.ok) {
-          setShowModal(true);
-        } else {
-          alert("There was an error registering the user");
-        }
-      } catch (error) {
-        console.error("Error:", error);
-        alert("Error registering user.");
+      // Local registration — the old backend API (js2-ecommerce-api.vercel.app) is dead.
+      const result = registerUser(userData);
+      if (result.ok) {
+        setShowModal(true);
+      } else {
+        alert(result.message || "There was an error registering the user");
       }
     }
   };

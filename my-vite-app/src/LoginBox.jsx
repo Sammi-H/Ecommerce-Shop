@@ -4,7 +4,8 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useState } from 'react';
 import ErrorModal from './ErrorModal';
 import './LoginBox.css';
-import { useCart } from './CartContext'; 
+import { useCart } from './CartContext';
+import { loginUser, decodeToken } from './data/localApi';
 
 function LoginBox() {
     const [username, setUsername] = useState("");
@@ -28,42 +29,15 @@ function LoginBox() {
             return;
         }
     
-        try {
-            const response = await fetch('https://js2-ecommerce-api.vercel.app/api/auth/login', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    email: username,
-                    password: password,
-                }),
-            });
-
-            console.log(response); 
-    
-            const data = await response.json();
-            console.log(data);
-    
-            if (response.ok) {
-                
-                localStorage.removeItem('authToken');
-                localStorage.setItem('authToken', data.token); 
-                const token = localStorage.getItem("authToken");
-                console.log("Saved token:", token);
-                
-                
-                const base64Url = token.split('.')[1];
-                const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-                const decoded = JSON.parse(atob(base64));
-                updateLoggedInUser(decoded.id); 
-
-                navigate('/products');
-            } else {
-                setError(data.message || "An error occurred. Please try again.");
-            }
-        } catch (error) {
-            setError("Network error. Please try again later.");
+        // Local auth — the old backend API (js2-ecommerce-api.vercel.app) is dead.
+        const result = loginUser(username, password);
+        if (result.ok) {
+            localStorage.removeItem('modalShown');
+            const decoded = decodeToken(result.token);
+            if (decoded) updateLoggedInUser(decoded.id);
+            navigate('/products');
+        } else {
+            setError(result.message || "An error occurred. Please try again.");
         }
     };
 
@@ -82,6 +56,7 @@ function LoginBox() {
                 <p className='loginbox-email-text'>
                     <Link to="/SignupPage">Dont have an account yet? Signup here!</Link>
                 </p>
+                <p className='loginbox-email-text'>Demo account: demo@demo.se / demo123</p>
                 
                 <input 
                     className="loginbox-input loginbox-username"
