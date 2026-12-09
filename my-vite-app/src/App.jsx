@@ -4,7 +4,6 @@ import LoginBox from './LoginBox';
 import SignupPage from './SignupPage';
 import ShoppingCart from './ShoppingCart';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import '@fortawesome/fontawesome-free/css/all.min.css';
 import Contacts from './Contacts';
 import './Contacts.css';
 import './Registration.css';
